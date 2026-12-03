@@ -40,8 +40,7 @@
     <PackageReference Include="BlazorComponentBus" Version="2.2.0" />
     <PackageReference Include="Blazored.LocalStorage" Version="4.5.0" />
     <PackageReference Include="CsvHelper" Version="33.1.0" />
-    <PackageReference Include="Humanizer" Version="3.0.10" />
-    <!-- Components.Web pins Components, Forms and JSInterop to the same patch; MudBlazor alone would floor them lower. -->
+    <PackageReference Include="Humanizer" Version="3.0.10" />    
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="$(AspNetCoreVersion)" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="$(ExtensionsHttpVersion)" />
     <PackageReference Include="MudBlazor" Version="$(MudBlazorVersion)" />
