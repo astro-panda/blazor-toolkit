@@ -1,0 +1,93 @@
+@namespace AstroPanda.Blazor.Toolkit
+@using System
+@using System.Globalization
+@using MudBlazor.Extensions
+
+<MudStack Row Style="min-width: 150px" Class="mr-3" Spacing="6">
+    <MudSelect T="DateWindow" Value="@dateWindow" ValueChanged="DateWindowChanged" Variant="@Variant" Dense=@Dense Margin="Margin.Dense" ToStringFunc="x => x.Humanize()">
+        <MudSelectItem Value="DateWindow.Last30Days">Last 30 days</MudSelectItem>
+        <MudSelectItem Value="DateWindow.ThisMonth">This month</MudSelectItem>
+        <MudSelectItem Value="DateWindow.LastMonth">Last month</MudSelectItem>
+        <MudSelectItem Value="DateWindow.ThisQuarter">This quarter</MudSelectItem>
+        <MudSelectItem Value="DateWindow.LastQuarter">Last quarter</MudSelectItem>
+        <MudSelectItem Value="DateWindow.YearToDate">Year to date</MudSelectItem>
+        <MudSelectItem Value="DateWindow.Custom">Custom range...</MudSelectItem>
+        <MudSelectItem Value="DateWindow.AllTime">All Time</MudSelectItem>
+    </MudSelect>
+
+    @if (dateWindow == DateWindow.Custom)
+    {
+        <MudDateRangePicker DateRange="Value" Variant="@Variant" Margin="Margin.Dense" ImmediateText Editable />
+    }
+</MudStack>
+
+@code {
+    [Parameter]
+    public DateRange Value { get; set; }
+
+    [Parameter]
+    public EventCallback<DateRange> ValueChanged { get; set; }
+
+    [Parameter]
+    public Variant Variant { get; set; } = Variant.Outlined;
+
+    [Parameter]
+    public bool Dense { get; set; } = false;
+
+    private DateWindow dateWindow { get; set; } = DateWindow.Last30Days;
+
+    protected override Task OnInitializedAsync()
+    {
+        return DateWindowChanged(dateWindow);
+    }
+
+    private async Task DateWindowChanged(DateWindow newWindow)
+    {
+        dateWindow = newWindow;
+
+        DateTime today = DateTime.Now.Date.AddDays(1).AddTicks(-1);
+
+        switch (dateWindow)
+        {
+            case DateWindow.Last30Days:
+                await InvokeNormalized(today.AddDays(-30).Date, today);
+                break;
+            case DateWindow.ThisMonth:
+                await InvokeNormalized(today.StartOfMonth(CultureInfo.InvariantCulture), today);
+                break;
+            case DateWindow.LastMonth:
+                await InvokeNormalized(new DateTime(today.Year, today.Month - 1, 1),
+today.StartOfMonth(CultureInfo.InvariantCulture).AddTicks(-1));
+                break;
+            case DateWindow.ThisQuarter:
+                await InvokeNormalized(today.GetStartOfQuarter(), today.GetEndOfQuarter());
+                break;
+            case DateWindow.LastQuarter:
+                await InvokeNormalized(today.GetStartOfLastQuarter(), today.GetEndOfLastQuarter());
+                break;
+
+            case DateWindow.YearToDate:
+                await InvokeNormalized(today.AddDays(-today.DayOfYear + 1), today);
+                break;
+
+            case DateWindow.Custom:
+                break;
+
+            case DateWindow.AllTime:
+                await InvokeNormalized(DateTime.MinValue, DateTime.MaxValue);
+                break;
+        }
+    }
+
+    private async Task InvokeNormalized(DateTime start, DateTime end)
+    {
+        DateRange range = start > end ? new DateRange(end, start) : new DateRange(start, end);
+        Value = range;
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private async Task CustomRangeChanged(DateRange range)
+    {
+        await InvokeNormalized(range.Start.GetValueOrDefault(), range.End.GetValueOrDefault());
+    }
+}
